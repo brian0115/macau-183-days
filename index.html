@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b6e4f'/%3E%3Ctext x='50' y='66' font-size='44' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'%3E183%3C/text%3E%3C/svg%3E" />
+<title>澳門183日計算器</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #eaf4ee;
+    color: #123524;
+    font-family: "PingFang TC", "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-size: 20px;
+    line-height: 1.5;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 32px; margin: 4px 0 2px; text-align: center; letter-spacing: .02em; }
+  .sub { text-align: center; color: #3d5c4c; font-size: 18px; margin: 0 0 18px; }
+
+  .yearbar {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin-bottom: 14px;
+  }
+  .yearbar button {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 2px solid #0b6e4f; background: #fff; color: #0b6e4f;
+    font-size: 30px; line-height: 1; cursor: pointer; flex: none;
+  }
+  .yearbar .year { font-size: 30px; font-weight: 700; min-width: 130px; text-align: center; }
+
+  .status {
+    border-radius: 20px; padding: 18px; text-align: center;
+    font-size: 27px; font-weight: 700; margin-bottom: 14px;
+    background: #fff3cf; color: #6b4e00; border: 2px solid #e3c566;
+  }
+  .status.ok { background: #d9f2e2; color: #075c3d; border-color: #57b183; }
+  .status.bad { background: #fde3e0; color: #8f1d15; border-color: #e08a82; }
+  .status .reach { display: block; font-size: 19px; font-weight: 600; margin-top: 4px; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .stat {
+    background: #fff; border: 2px solid #cfe3d8; border-radius: 20px;
+    padding: 16px 10px; text-align: center;
+  }
+  .stat .label { font-size: 18px; color: #3d5c4c; font-weight: 600; }
+  .stat .num { font-size: 58px; font-weight: 800; line-height: 1.15; color: #0b6e4f; }
+  .stat .num small { font-size: 24px; font-weight: 700; }
+  .stat.warn .num { color: #b3261e; }
+  .stat .note { font-size: 16px; color: #3d5c4c; min-height: 24px; }
+  .stat.warn .note { color: #b3261e; font-weight: 700; }
+
+  .progress-wrap { background: #fff; border: 2px solid #cfe3d8; border-radius: 20px; padding: 16px 18px; margin-bottom: 22px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; color: #3d5c4c; margin-bottom: 8px; }
+  .progress { height: 20px; background: #dcebe2; border-radius: 999px; overflow: hidden; }
+  .progress > div { height: 100%; background: #0b6e4f; border-radius: 999px; transition: width .3s ease; }
+  @media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  .card { background: #fff; border: 2px solid #cfe3d8; border-radius: 20px; padding: 18px; margin-bottom: 22px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .field input[type="date"] {
+    width: 100%; min-width: 0; min-height: 60px;
+    font-size: 23px; font-family: inherit; color: #123524;
+    padding: 10px 12px; border: 2px solid #9dbfab; border-radius: 14px; background: #fbfefc;
+  }
+  .add-btn {
+    width: 100%; min-height: 64px; border: 0; border-radius: 16px;
+    background: #0b6e4f; color: #fff; font-size: 25px; font-weight: 800;
+    font-family: inherit; cursor: pointer;
+  }
+  .add-btn:active { background: #08573e; }
+  .msg { min-height: 30px; text-align: center; font-size: 19px; font-weight: 700; margin: 10px 0 0; }
+  .msg.err { color: #b3261e; }
+  .msg.good { color: #0b6e4f; }
+
+  .trip {
+    display: flex; align-items: center; gap: 12px;
+    background: #fff; border: 2px solid #cfe3d8; border-radius: 18px;
+    padding: 14px 16px; margin-bottom: 10px;
+  }
+  .trip .dates { flex: 1; min-width: 0; font-size: 22px; font-weight: 700; }
+  .trip .away { font-size: 17px; font-weight: 600; color: #3d5c4c; }
+  .del-btn {
+    flex: none; min-width: 76px; min-height: 52px; padding: 8px 12px;
+    border-radius: 14px; border: 2px solid #d8a49f; background: #fff;
+    color: #b3261e; font-size: 18px; font-weight: 700; font-family: inherit; cursor: pointer;
+  }
+  .del-btn.confirm { background: #b3261e; color: #fff; border-color: #b3261e; }
+  .empty { text-align: center; color: #3d5c4c; font-size: 19px; padding: 18px 0 6px; }
+
+  .how { font-size: 17px; color: #3d5c4c; background: #f4faf6; border: 2px solid #cfe3d8; border-radius: 18px; padding: 14px 18px; margin-bottom: 18px; }
+  .how p { margin: 6px 0; }
+
+  .backup { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .backup button {
+    min-height: 48px; padding: 8px 18px; border-radius: 999px;
+    border: 2px solid #9dbfab; background: transparent; color: #2c4a3a;
+    font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .foot { text-align: center; font-size: 15px; color: #5a7567; margin-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>澳門183日計算器</h1>
+  <p class="sub">一年要喺澳門住夠 183 日</p>
+
+  <div class="yearbar">
+    <button id="prevYear" type="button" aria-label="上一年">‹</button>
+    <div class="year" id="yearLabel">2026 年</div>
+    <button id="nextYear" type="button" aria-label="下一年">›</button>
+  </div>
+
+  <div class="status" id="statusBox" role="status"></div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="label" id="inLabel">今年已喺澳門</div>
+      <div class="num"><span id="inDays">0</span><small> 日</small></div>
+      <div class="note" id="inNote"></div>
+    </div>
+    <div class="stat" id="awayStat">
+      <div class="label" id="awayLabel">仲可以離開澳門</div>
+      <div class="num"><span id="canAway">0</span><small> 日</small></div>
+      <div class="note" id="awayNote"></div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span>住夠183日進度</span><span id="progressText">0 / 183 日</span></div>
+    <div class="progress"><div id="progressBar" style="width:0%"></div></div>
+  </div>
+
+  <section class="card" aria-labelledby="addTitle">
+    <h2 id="addTitle">加入一次離開紀錄</h2>
+    <div class="field">
+      <label for="outDate">出發日（離開澳門嗰日）</label>
+      <input type="date" id="outDate" />
+    </div>
+    <div class="field">
+      <label for="backDate">返澳門日</label>
+      <input type="date" id="backDate" />
+    </div>
+    <button class="add-btn" id="addBtn" type="button">加入紀錄</button>
+    <p class="msg" id="msg" role="alert"></p>
+  </section>
+
+  <section aria-labelledby="listTitle">
+    <h2 id="listTitle">離開紀錄</h2>
+    <div id="tripList"></div>
+  </section>
+
+  <div class="how">
+    <p><strong>點樣計？</strong></p>
+    <p>出發日同返嚟嗰日都計喺澳門，只扣中間完整唔喺澳門嘅日。</p>
+    <p>例如 12月24日出發、12月27日返，扣 2 日；即日來回扣 0 日。</p>
+  </div>
+
+  <div class="backup">
+    <button id="exportBtn" type="button">備份紀錄</button>
+    <button id="importBtn" type="button">還原備份</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden />
+  </div>
+  <p class="foot">紀錄只存喺呢部手機嘅瀏覽器入面，唔好清除瀏覽器資料，換手機前記得先備份。</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "macau183_trips_v1";
+  var DAY = 86400000;
+
+  function todayLocal() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function toInt(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); }
+  function fromInt(i) { var d = new Date(i * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+  function parseInput(v) {
+    if (!v) return null;
+    var p = v.split("-");
+    if (p.length !== 3) return null;
+    var y = +p[0], m = +p[1], d = +p[2];
+    if (!y || !m || !d) return null;
+    return Math.round(Date.UTC(y, m - 1, d) / DAY);
+  }
+  function inputValue(i) {
+    var p = fromInt(i);
+    return p.y + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+  }
+  function fmt(i, withYear) {
+    var p = fromInt(i);
+    return (withYear ? p.y + "年" : "") + p.m + "月" + p.d + "日";
+  }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+
+  var trips = [];
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        trips = parsed.filter(function (t) {
+          return t && typeof t.out === "number" && typeof t.back === "number" && t.back >= t.out;
+        });
+      }
+    }
+  } catch (e) { trips = []; }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(trips)); } catch (e) { /* storage unavailable */ }
+  }
+
+  var today = toInt(todayLocal());
+  var curYear = fromInt(today).y;
+  var year = curYear;
+
+  var els = {
+    yearLabel: document.getElementById("yearLabel"),
+    statusBox: document.getElementById("statusBox"),
+    inLabel: document.getElementById("inLabel"),
+    inDays: document.getElementById("inDays"),
+    inNote: document.getElementById("inNote"),
+    awayStat: document.getElementById("awayStat"),
+    awayLabel: document.getElementById("awayLabel"),
+    canAway: document.getElementById("canAway"),
+    awayNote: document.getElementById("awayNote"),
+    progressText: document.getElementById("progressText"),
+    progressBar: document.getElementById("progressBar"),
+    outDate: document.getElementById("outDate"),
+    backDate: document.getElementById("backDate"),
+    msg: document.getElementById("msg"),
+    tripList: document.getElementById("tripList")
+  };
+
+  function isAwayDay(i) {
+    for (var k = 0; k < trips.length; k++) {
+      if (i > trips[k].out && i < trips[k].back) return true;
+    }
+    return false;
+  }
+
+  function render() {
+    var jan1 = Math.round(Date.UTC(year, 0, 1) / DAY);
+    var totalDays = isLeap(year) ? 366 : 365;
+    var dec31 = jan1 + totalDays - 1;
+
+    var awayTotal = 0, awaySoFar = 0, count = 0, reach = null;
+    for (var i = jan1; i <= dec31; i++) {
+      if (isAwayDay(i)) {
+        awayTotal++;
+        if (i <= today) awaySoFar++;
+      } else {
+        count++;
+        if (count === 183) reach = i;
+      }
+    }
+    var projected = totalDays - awayTotal;
+    var canAway = (totalDays - 183) - awayTotal;
+
+    var inSoFar;
+    if (year < curYear) inSoFar = projected;
+    else if (year > curYear) inSoFar = 0;
+    else inSoFar = (today - jan1 + 1) - awaySoFar;
+
+    els.yearLabel.textContent = year + " 年";
+    els.inLabel.textContent = year === curYear ? "今年已喺澳門" : (year < curYear ? "嗰年喺澳門" : "嗰年已喺澳門");
+    els.inDays.textContent = inSoFar;
+    els.inNote.textContent = year === curYear ? "預計全年 " + projected + " 日" : "全年共 " + projected + " 日";
+    if (year < curYear) {
+      els.awayLabel.textContent = "嗰年離開咗";
+      els.canAway.textContent = awayTotal;
+      els.awayNote.textContent = canAway < 0
+        ? "超出上限 " + (-canAway) + " 日！"
+        : "全年最多可以離開 " + (totalDays - 183) + " 日";
+    } else {
+      els.awayLabel.textContent = "仲可以離開澳門";
+      // Cap by the days actually left in this year: late in December the
+      // theoretical allowance (182) is no longer reachable.
+      var daysLeft = year === curYear ? dec31 - today : totalDays;
+      var showAway = Math.min(Math.max(0, canAway), daysLeft);
+      els.canAway.textContent = showAway;
+      els.awayNote.textContent = canAway < 0
+        ? "已超出 " + (-canAway) + " 日！"
+        : (showAway < canAway
+            ? "今年只剩 " + daysLeft + " 日"
+            : "扣咗已記錄嘅 " + awayTotal + " 日");
+    }
+    els.awayStat.className = "stat" + (canAway < 0 ? " warn" : "");
+
+    var pct = Math.min(100, Math.round(inSoFar / 183 * 100));
+    els.progressBar.style.width = pct + "%";
+    els.progressText.textContent = Math.min(inSoFar, 183) + " / 183 日";
+
+    var statusText, cls;
+    if (inSoFar >= 183) { statusText = "✅ 已夠 183 日！"; cls = "status ok"; }
+    else if (projected < 183) { statusText = "⚠️ 唔夠 183 日，要留意！"; cls = "status bad"; }
+    else { statusText = "未夠 183 日，仲差 " + (183 - inSoFar) + " 日"; cls = "status"; }
+    var reachText = "";
+    if (reach !== null && inSoFar < 183) reachText = "預計 " + fmt(reach, false) + " 夠 183 日";
+    else if (reach !== null && year === curYear) reachText = fmt(reach, false) + " 已夠 183 日";
+    els.statusBox.className = cls;
+    els.statusBox.textContent = statusText;
+    if (reachText) {
+      var span = document.createElement("span");
+      span.className = "reach";
+      span.textContent = reachText;
+      els.statusBox.appendChild(span);
+    }
+
+    // Trip list for the selected year
+    var list = trips.filter(function (t) { return t.out <= dec31 && t.back >= jan1; })
+                    .sort(function (a, b) { return a.out - b.out; });
+    els.tripList.innerHTML = "";
+    if (!list.length) {
+      var empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = "未有紀錄";
+      els.tripList.appendChild(empty);
+    }
+    list.forEach(function (t) {
+      var row = document.createElement("div");
+      row.className = "trip";
+      var info = document.createElement("div");
+      info.className = "dates";
+      var crossYear = fromInt(t.out).y !== year || fromInt(t.back).y !== year;
+      info.textContent = fmt(t.out, crossYear) + " → " + fmt(t.back, crossYear);
+      var away = document.createElement("div");
+      away.className = "away";
+      var awayDays = Math.max(0, t.back - t.out - 1);
+      away.textContent = awayDays === 0 ? "即日／翌日返，唔扣日數" : "唔喺澳門 " + awayDays + " 日";
+      info.appendChild(away);
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del-btn";
+      del.textContent = "刪除";
+      del.setAttribute("aria-label", "刪除 " + fmt(t.out, true) + " 到 " + fmt(t.back, true) + " 嘅紀錄");
+      del.addEventListener("click", function () {
+        if (del.classList.contains("confirm")) {
+          trips = trips.filter(function (x) { return x !== t; });
+          save();
+          showMsg("已刪除紀錄", "good");
+          render();
+        } else {
+          del.classList.add("confirm");
+          del.textContent = "確定刪除？";
+          setTimeout(function () {
+            del.classList.remove("confirm");
+            del.textContent = "刪除";
+          }, 4000);
+        }
+      });
+
+      row.appendChild(info);
+      row.appendChild(del);
+      els.tripList.appendChild(row);
+    });
+  }
+
+  function showMsg(text, kind) {
+    els.msg.textContent = text;
+    els.msg.className = "msg " + (kind || "");
+  }
+
+  function resetDates() {
+    els.outDate.value = inputValue(today);
+    els.backDate.value = inputValue(today);
+  }
+
+  document.getElementById("addBtn").addEventListener("click", function () {
+    var out = parseInput(els.outDate.value);
+    var back = parseInput(els.backDate.value);
+    if (out === null || back === null) { showMsg("請揀出發日同返澳門日", "err"); return; }
+    if (back < out) { showMsg("返澳門日唔可以早過出發日", "err"); return; }
+    for (var k = 0; k < trips.length; k++) {
+      var t = trips[k];
+      if (out === t.out && back === t.back) { showMsg("呢段日期已經記錄咗", "err"); return; }
+      if (out < t.back && back > t.out) { showMsg("日期同之前嘅紀錄重疊，請檢查", "err"); return; }
+    }
+    trips.push({ out: out, back: back });
+    save();
+    year = fromInt(out).y;
+    resetDates();
+    showMsg("✅ 已加入紀錄", "good");
+    render();
+  });
+
+  document.getElementById("prevYear").addEventListener("click", function () { year--; showMsg("", ""); render(); });
+  document.getElementById("nextYear").addEventListener("click", function () { year++; showMsg("", ""); render(); });
+
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(trips, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "macau183-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  var importFile = document.getElementById("importFile");
+  document.getElementById("importBtn").addEventListener("click", function () { importFile.click(); });
+  importFile.addEventListener("change", function () {
+    var file = importFile.files && importFile.files[0];
+    importFile.value = "";
+    if (!file) return;
+    file.text().then(function (text) {
+      var parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) throw new Error("bad");
+      var clean = parsed.filter(function (t) {
+        return t && typeof t.out === "number" && typeof t.back === "number" && t.back >= t.out;
+      });
+      trips = clean;
+      save();
+      showMsg("✅ 已還原 " + clean.length + " 段紀錄", "good");
+      render();
+    }).catch(function () {
+      showMsg("備份檔案唔正確，還原唔到", "err");
+    });
+  });
+
+  resetDates();
+  render();
+})();
+</script>
+</body>
+</html>
