@@ -67,13 +67,18 @@
 
   h2 { font-size: 24px; margin: 0 0 12px; }
   .card { background: #fff; border: 2px solid #cfe3d8; border-radius: 20px; padding: 18px; margin-bottom: 22px; }
-  .field { margin-bottom: 14px; }
+  .field { margin-bottom: 14px; min-width: 0; }
   .field label { display: block; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
   .field input[type="date"] {
-    width: 100%; min-width: 0; min-height: 60px;
+    /* iOS Safari gives date inputs an intrinsic width that can overflow
+       their card unless the native appearance is reset. */
+    display: block; width: 100%; max-width: 100%; min-width: 0; margin: 0;
+    -webkit-appearance: none; appearance: none;
+    min-height: 60px; text-align: center;
     font-size: 23px; font-family: inherit; color: #123524;
     padding: 10px 12px; border: 2px solid #9dbfab; border-radius: 14px; background: #fbfefc;
   }
+  .field input[type="date"]::-webkit-date-and-time-value { text-align: center; }
   .add-btn {
     width: 100%; min-height: 64px; border: 0; border-radius: 16px;
     background: #0b6e4f; color: #fff; font-size: 25px; font-weight: 800;
